@@ -50,6 +50,9 @@
   #ar { flex:1; border:0; background:var(--accent); color:#24170e; border-radius:14px; padding:13px 16px; min-height:50px; font-size:17px; font-weight:700; }
   #size { display:flex; background:rgba(255,255,255,.09); border-radius:14px; padding:4px; flex:none; }
   #size button { border:0; background:none; border-radius:10px; padding:9px 12px; min-height:42px; font-size:14.5px; font-weight:600; } #size button.on { background:var(--ink); color:#2b241e; }
+  #arhelp { border:0; padding:0; width:min(420px,calc(100vw - 28px)); border-radius:16px; background:#fbf6ee; color:#2b241e; } #arhelp::backdrop { background:rgba(20,15,11,.66); }
+  #arhelp div { padding:24px 22px 18px; display:grid; gap:12px; } #arhelp h2 { margin:0; font-size:22px; line-height:1.25; } #arhelp p { margin:0 0 4px; font-size:17px; line-height:1.45; }
+  #arhelp a, #arhelp button { display:block; width:100%; min-height:50px; padding:13px 14px; border:1px solid #cbbfb0; border-radius:12px; background:none; color:inherit; font:600 17px/1.3 inherit; font-family:inherit; text-align:center; text-decoration:none; cursor:pointer; } #arhelp .main { background:var(--accent); border-color:var(--accent); color:#231a13; } #arhelp [hidden] { display:none; } #arhelp .plain { border:0; min-height:44px; padding:8px; font-weight:500; }
   .noar { flex:1; font-size:14.5px; color:var(--soft); padding:8px 2px; }
   footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); font-size:13.5px; color:var(--soft); }
   footer b { display:block; font-size:15.5px; color:var(--ink); }
@@ -107,6 +110,7 @@
   <button id="ar">See it in your room (AR)</button>
   <div id="size"><button id="stable" class="on">Table size</button><button id="slife">Life size</button></div>
 </div>
+<dialog id="arhelp" aria-labelledby="arh"><div><h2 id="arh">AR does not work in this browser</h2><p id="arp"></p><a class="main" id="aropen">Open in Chrome</a><button id="arcopy">Copy the link</button><button class="plain" id="artry">Try here anyway</button><button class="plain" id="arclose">Close</button></div></dialog>
 <footer><div><b>HariKrishna AI Studios</b><span>3D + AR flat viewer for builders · 94088 77393</span><a class="cr" href="credits.txt" target="_blank" rel="noopener">3D model credits</a></div>
   <a class="wa" href="https://wa.me/919408877393?text=I%20saw%20the%203D%20flat%20demo">WhatsApp us</a></footer>
 <script>if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');</script>
@@ -299,15 +303,29 @@ $('slife').onclick = () => { arSrc = 'house.glb'; $('slife').classList.add('on')
 // AR uses its own hidden viewer, so the picture on screen never reloads when the size changes
 const arv = {}; const mk = f => { const v = document.createElement('model-viewer'); v.setAttribute('ar',''); v.setAttribute('ar-modes','webxr scene-viewer quick-look');
   v.setAttribute('ar-scale','auto'); v.setAttribute('loading','eager'); v.setAttribute('src', f); v.style.cssText = 'position:absolute;width:2px;height:2px;left:0;bottom:0;inset:auto auto 0 0;opacity:.01;pointer-events:none'; stage.appendChild(v); return arv[f] = v; };
+// AR is opened by the phone's own AR viewer. Some browsers (DuckDuckGo, links opened inside other apps) cannot start it: send people to one that can.
+const UA = navigator.userAgent, droid = /Android/i.test(UA), ios = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), noAR = /DuckDuckGo|Ddg\//i.test(UA);
+const PAGE = location.origin + location.pathname; let tryHere = false;
+function arHelp(tried) { const chrome = droid && /Chrome\//.test(UA) && !/DuckDuckGo|Ddg\/|; wv\)|SamsungBrowser|EdgA|OPR/i.test(UA);
+  $('arh').textContent = chrome ? 'AR did not open' : 'AR does not work in this browser';
+  $('arp').textContent = chrome ? 'If this is not Chrome, open the page in Chrome and try again. If it is Chrome, this phone may need "Google Play Services for AR" from the Play Store, or it may not support AR.' : droid ? 'Open this page in Chrome, then tap "See it in your room (AR)" again.' : 'Copy the link, open Safari and paste it there. Then tap "See it in your room (AR)" again.';
+  $('aropen').hidden = !droid; $('aropen').href = `intent://${PAGE.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;end`;
+  $('arcopy').textContent = 'Copy the link'; $('arcopy').classList.toggle('main', !droid); $('artry').hidden = tried || !mv.canActivateAR; $('arhelp').open || $('arhelp').showModal(); }
+$('arclose').onclick = () => $('arhelp').close(); $('artry').onclick = () => { tryHere = true; $('arhelp').close(); $('ar').click(); };
+$('arcopy').onclick = async () => { try { await navigator.clipboard.writeText(PAGE); } catch { const t = document.createElement('textarea'); t.value = PAGE; $('arhelp').append(t); t.select(); document.execCommand('copy'); t.remove(); } $('arcopy').textContent = 'Link copied'; };
+function watchAR(v) { if (!droid) return; let ok = false; const yes = () => ok = true; addEventListener('blur', yes, { once:true }); addEventListener('pagehide', yes, { once:true }); document.addEventListener('visibilitychange', yes, { once:true });
+  const st = e => { if (e.detail.status === 'failed') { v.removeEventListener('ar-status', st); arHelp(true); ok = true; } else if (e.detail.status === 'session-started') ok = true; }; v.addEventListener('ar-status', st);
+  setTimeout(() => { v.removeEventListener('ar-status', st); if (!ok) arHelp(true); }, 3500); }
 $('ar').onclick = async () => {
+  if ((noAR && !tryHere) || !mv.canActivateAR) { arHelp(false); return; }
   const f = arSrc;   // AR uses its own files with JPEG pictures: phone AR viewers may not read WebP
   const v = arv[f] || mk(f);
   if (!v.loaded) { $('ar').textContent = 'Getting it ready…'; await new Promise(r => v.addEventListener('load', r, { once:true })); $('ar').textContent = 'Ready · tap again to open'; return; }
-  $('ar').textContent = 'See it in your room (AR)'; v.activateAR();
+  $('ar').textContent = 'See it in your room (AR)'; watchAR(v); v.activateAR();
 };
 mv.addEventListener('progress', e => { const p = Math.round(e.detail.totalProgress*100); $('pct').textContent = p < 100 ? `Opening the flat… ${p}%` : 'Opening the flat…'; });
 mv.addEventListener('error', () => { $('pct').textContent = 'Could not load. Please check the internet and reload.'; });
-mv.addEventListener('load', () => { setTimeout(() => $('load').classList.add('done'), 250); if (!mv.canActivateAR) $('act').innerHTML = '<div class="noar">Open this link on a phone to place the flat in your room (AR).</div>'; });
+mv.addEventListener('load', () => { setTimeout(() => $('load').classList.add('done'), 250); if (!mv.canActivateAR && !droid && !ios) $('act').innerHTML = '<div class="noar">Open this link on a phone to place the flat in your room (AR).</div>'; });
 // fans, hanging lamps and the false ceiling: only while you stand inside
 function indoor(on) { if (!mv.model) return; mv.model.materials.forEach(m => { if (/^(baked_inside|LI_)/.test(m.name)) { const p = m.pbrMetallicRoughness, c = p.baseColorFactor; p.setBaseColorFactor([c[0], c[1], c[2], on ? 1 : 0]); } }); }
 mv.addEventListener('load', () => { indoor(inside); if (mv.canActivateAR) setTimeout(() => fetch('house_table.glb', { priority:'low' }).then(r => r.blob()).catch(() => {}), 2500); });   // only downloaded here; unpacking it would make the flight stutter
