@@ -110,7 +110,7 @@
   <button id="ar">See it in your room (AR)</button>
   <div id="size"><button id="stable" class="on">Table size</button><button id="slife">Life size</button></div>
 </div>
-<dialog id="arhelp" aria-labelledby="arh"><div><h2 id="arh">AR does not work in this browser</h2><p id="arp"></p><a class="main" id="aropen">Open in Chrome</a><button id="arcopy">Copy the link</button><button class="plain" id="artry">Try here anyway</button><button class="plain" id="arclose">Close</button></div></dialog>
+<dialog id="arhelp" aria-labelledby="arh"><div><h2 id="arh">AR does not work in this browser</h2><p id="arp"></p><p id="arinfo" style="font-size:14.5px;color:#6a5f55"></p><a class="main" id="aropen">Open in Chrome</a><button id="arcopy">Copy the link</button><button class="plain" id="artry">Try here anyway</button><button class="plain" id="arclose">Close</button></div></dialog>
 <footer><div><b>HariKrishna AI Studios</b><span>3D + AR flat viewer for builders · 94088 77393</span><a class="cr" href="credits.txt" target="_blank" rel="noopener">3D model credits</a></div>
   <a class="wa" href="https://wa.me/919408877393?text=I%20saw%20the%203D%20flat%20demo">WhatsApp us</a></footer>
 <script>if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');</script>
@@ -297,16 +297,18 @@ addEventListener('pointerup', e => {
   stand(cl(xf, r.x), cl(yf, r.y));
 });
 // AR
-let arSrc = 'house_table.glb';
-$('stable').onclick = () => { arSrc = 'house_table.glb'; $('stable').classList.add('on'); $('slife').classList.remove('on'); };
-$('slife').onclick = () => { arSrc = 'house.glb'; $('slife').classList.add('on'); $('stable').classList.remove('on'); };
+let arSrc = 'ar_table.glb';
+$('stable').onclick = () => { arSrc = 'ar_table.glb'; $('stable').classList.add('on'); $('slife').classList.remove('on'); };
+$('slife').onclick = () => { arSrc = 'ar_life.glb'; $('slife').classList.add('on'); $('stable').classList.remove('on'); };
 // AR uses its own hidden viewer, so the picture on screen never reloads when the size changes
-const arv = {}; const mk = f => { const v = document.createElement('model-viewer'); v.setAttribute('ar',''); v.setAttribute('ar-modes','webxr scene-viewer quick-look');
+const arv = {}; const mk = f => { const v = document.createElement('model-viewer'); v.setAttribute('ar',''); v.setAttribute('ar-modes','scene-viewer webxr quick-look');
   v.setAttribute('ar-scale','auto'); v.setAttribute('loading','eager'); v.setAttribute('src', f); v.style.cssText = 'position:absolute;width:2px;height:2px;left:0;bottom:0;inset:auto auto 0 0;opacity:.01;pointer-events:none'; stage.appendChild(v); return arv[f] = v; };
 // AR is opened by the phone's own AR viewer. Some browsers (DuckDuckGo, links opened inside other apps) cannot start it: send people to one that can.
 const UA = navigator.userAgent, droid = /Android/i.test(UA), ios = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), noAR = /DuckDuckGo|Ddg\//i.test(UA);
 const PAGE = location.origin + location.pathname; let tryHere = false;
-function arHelp(tried) { const chrome = droid && /Chrome\//.test(UA) && !/DuckDuckGo|Ddg\/|; wv\)|SamsungBrowser|EdgA|OPR/i.test(UA);
+async function phoneCheck() { let ar = 'not available here', m = {}; try { if (navigator.xr) ar = await navigator.xr.isSessionSupported('immersive-ar') ? 'yes' : 'no'; } catch { ar = 'blocked'; } try { m = await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']); } catch {}
+  $('arinfo').textContent = `Phone check: ${[m.model, droid && m.platformVersion && 'Android ' + parseInt(m.platformVersion), 'AR support: ' + ar].filter(Boolean).join(' · ')}`; }
+function arHelp(tried) { if (droid) phoneCheck(); const chrome = droid && /Chrome\//.test(UA) && !/DuckDuckGo|Ddg\/|; wv\)|SamsungBrowser|EdgA|OPR/i.test(UA);
   $('arh').textContent = chrome ? 'AR did not open' : 'AR does not work in this browser';
   $('arp').textContent = chrome ? 'If this is not Chrome, open the page in Chrome and try again. If it is Chrome, this phone may need "Google Play Services for AR" from the Play Store, or it may not support AR.' : droid ? 'Open this page in Chrome, then tap "See it in your room (AR)" again.' : 'Copy the link, open Safari and paste it there. Then tap "See it in your room (AR)" again.';
   $('aropen').hidden = !droid; $('aropen').href = `intent://${PAGE.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;end`;
@@ -328,7 +330,7 @@ mv.addEventListener('error', () => { $('pct').textContent = 'Could not load. Ple
 mv.addEventListener('load', () => { setTimeout(() => $('load').classList.add('done'), 250); if (!mv.canActivateAR && !droid && !ios) $('act').innerHTML = '<div class="noar">Open this link on a phone to place the flat in your room (AR).</div>'; });
 // fans, hanging lamps and the false ceiling: only while you stand inside
 function indoor(on) { if (!mv.model) return; mv.model.materials.forEach(m => { if (/^(baked_inside|LI_)/.test(m.name)) { const p = m.pbrMetallicRoughness, c = p.baseColorFactor; p.setBaseColorFactor([c[0], c[1], c[2], on ? 1 : 0]); } }); }
-mv.addEventListener('load', () => { indoor(inside); if (mv.canActivateAR) setTimeout(() => fetch('house_table.glb', { priority:'low' }).then(r => r.blob()).catch(() => {}), 2500); });   // only downloaded here; unpacking it would make the flight stutter
+mv.addEventListener('load', () => { indoor(inside); if (mv.canActivateAR) setTimeout(() => fetch('ar_table.glb', { priority:'low' }).then(r => r.blob()).catch(() => {}), 2500); });   // only downloaded here; unpacking it would make the flight stutter
 const show2d = on => { if (on && tour) pause(); if (on && flying) leave(); stage.classList.toggle('plan', on); $('tplan').classList.toggle('on', on); $('t3d').classList.toggle('on', !on); };
 $('t3d').onclick = () => show2d(false); $('tplan').onclick = () => show2d(true);
 addEventListener('resize', () => { if (!inside && !tour && !flying) overview(); });
