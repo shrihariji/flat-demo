@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D flat walkthroughs for builders · HariKrishna AI Studios</title>
+<meta name="description" content="We turn a builder's floor plan into a furnished 3D flat that buyers can walk through on their phone. Try the sample 2BHK.">
+<meta property="og:title" content="Your floor plan, ready to walk through">
+<meta property="og:description" content="Walk through a sample 2BHK in 3D, right in your browser.">
+<meta property="og:image" content="share.jpg">
+<meta name="theme-color" content="#f9f9f6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Marcellus&display=swap">
+<style>
+  /* paper + red pencil come from the plan drawing, clay + bark from the rendered flat */
+  :root { --paper:#f9f9f6; --bark:#2b241e; --ink:#2f2822; --soft:#6a5f55; --pencil:#b3222e; --clay:#9a8977; --line:#dcd7ce; --cream:#fbf6ee;
+    --disp:"Marcellus","Palatino Linotype",Georgia,serif; --body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif; --pad:clamp(20px,5vw,72px); --gap:clamp(72px,11vw,148px); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; scroll-padding-top:76px; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 18px/1.6 var(--body); overflow-x:hidden; }
+  img,video { display:block; max-width:100%; } button { font:inherit; color:inherit; cursor:pointer; } a { color:inherit; }
+  :focus-visible { outline:3px solid var(--pencil); outline-offset:3px; }
+  h1,h2 { font-family:var(--disp); font-weight:400; margin:0; text-wrap:balance; letter-spacing:-.012em; }
+  h1 { font-size:clamp(42px,5.6vw,84px); line-height:1.04; } h2 { font-size:clamp(33px,4.1vw,58px); line-height:1.1; }
+  p { margin:0; text-wrap:pretty; } .lead { color:var(--soft); font-size:clamp(18px,1.45vw,21px); max-width:34em; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:54px; padding:13px 26px; border-radius:4px; border:1px solid transparent; font-weight:600; font-size:17px; text-decoration:none; white-space:nowrap; transition:background .2s,color .2s,border-color .2s; }
+  .red { background:var(--pencil); color:#fff; } .red:hover { background:#8f1822; } .line { border-color:var(--ink); background:none; } .line:hover { background:var(--ink); color:var(--paper); }
+  .row { display:flex; flex-wrap:wrap; gap:12px; }
+
+  .top { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:12px var(--pad); background:rgba(249,249,246,.94); backdrop-filter:blur(8px); }
+  .brand { font-family:var(--disp); font-size:21px; text-decoration:none; white-space:nowrap; }
+  .top nav { display:flex; align-items:center; gap:28px; font-size:16px; font-weight:500; } .top nav a:not(.btn) { text-decoration:none; padding:8px 0; } .top nav a:not(.btn):hover { color:var(--pencil); }
+  .top .btn { min-height:44px; padding:8px 18px; font-size:16px; }
+
+  .hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.98fr); align-items:center; gap:clamp(24px,4vw,64px); padding-left:var(--pad); min-height:min(860px,calc(100svh - 68px)); }
+  .hero .say { display:grid; gap:26px; padding:40px 0; }
+  .wipe { position:relative; height:min(860px,calc(100svh - 68px)); min-height:520px; overflow:hidden; background:var(--paper); }
+  .wipe img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 42%; user-select:none; pointer-events:none; }
+  .wipe .edge { position:absolute; left:0; top:0; width:4px; background:#fff; transform-origin:50% 50%; box-shadow:0 0 22px 5px rgba(255,226,180,.75); pointer-events:none; }
+  .wipe .grip { position:absolute; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; background:var(--pencil); color:#fff; display:grid; place-items:center; box-shadow:0 6px 22px rgba(43,36,30,.35); pointer-events:none; }
+  .wipe input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y; }
+  .wipe input:focus-visible ~ .grip { outline:3px solid var(--ink); outline-offset:3px; }
+
+  section { padding:var(--gap) var(--pad) 0; }
+  .live { margin-top:var(--gap); padding-bottom:var(--gap); background:var(--bark); color:var(--cream); }
+  .live .head { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px clamp(24px,5vw,80px); align-items:end; margin-bottom:clamp(28px,4vw,52px); } .live .lead { color:#cdbfae; }
+  .frame { position:relative; height:min(82svh,860px); width:100%; overflow:hidden; background:#9a8977 url(img/cutaway.webp) 50% 45%/cover; }
+  .frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; opacity:0; pointer-events:none; transition:opacity .8s; } .frame.on iframe { opacity:1; pointer-events:auto; }
+  .frame .row { position:absolute; left:0; right:0; bottom:clamp(18px,3.4vw,44px); justify-content:center; padding:0 16px; }
+  .frame .btn { min-height:60px; font-size:18px; box-shadow:0 8px 28px rgba(0,0,0,.35); } .pale { background:var(--cream); color:var(--bark); } .pale:hover { background:#fff; }
+  .frame .row { transition:opacity .4s; } .frame.on .row { opacity:0; pointer-events:none; }
+  .under { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 28px; margin-top:18px; color:#cdbfae; font-size:16px; } .under a { color:var(--cream); padding:4px 0; }
+
+  .rooms { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.05fr); gap:28px clamp(24px,4vw,64px); align-items:start; }
+  .rooms h2, .rooms .lead { grid-column:1 / -1; } .rooms .lead { margin:-10px 0 14px; }
+  .map { position:relative; } .map img { width:100%; } .map svg { position:absolute; inset:0; width:100%; height:100%; }
+  .map rect { fill:transparent; stroke:transparent; stroke-width:7; cursor:pointer; transition:fill .25s,stroke .25s; } .map rect:hover { fill:rgba(47,40,34,.12); } .map rect.on { fill:rgba(47,40,34,.2); stroke:var(--ink); }
+  .view { position:relative; aspect-ratio:16/10; background:#cfc5b8; overflow:hidden; } .view img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .45s ease; } .view img.on { opacity:1; } .view img.tall { object-fit:contain; }
+  .cap { display:flex; justify-content:space-between; gap:16px; padding:14px 0 16px; font-size:18px; } .cap b { font-family:var(--disp); font-weight:400; font-size:25px; line-height:1.2; } .cap span { color:var(--soft); white-space:nowrap; }
+  .pick { display:flex; flex-wrap:wrap; gap:8px; } .pick button { min-height:44px; padding:8px 16px; border:1px solid var(--line); border-radius:4px; background:none; font-size:16px; font-weight:500; } .pick button:hover { border-color:var(--ink); } .pick button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+
+  .film { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(28px,6vw,110px); align-items:center; } .film video { width:min(100%,410px); justify-self:end; aspect-ratio:9/16; background:var(--bark); } .film .say { display:grid; gap:24px; justify-items:start; }
+
+  .steps { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr); gap:32px clamp(24px,6vw,100px); } .steps ol { list-style:none; margin:0; padding:0; counter-reset:s; }
+  .steps li { counter-increment:s; display:grid; grid-template-columns:56px 1fr; padding:24px 0; border-top:1px solid var(--line); } .steps li:last-child { border-bottom:1px solid var(--line); }
+  .steps li::before { content:counter(s); font:400 34px/1.1 var(--disp); color:var(--pencil); } .steps b { display:block; font-weight:600; font-size:20px; line-height:1.35; } .steps li span { color:var(--soft); }
+
+  .end { margin-top:var(--gap); padding:clamp(64px,9vw,120px) var(--pad); background:var(--pencil); color:#fff; display:grid; gap:26px; justify-items:start; } .end .lead { color:#ffe3df; } .end .pale { color:var(--pencil); } .end .ghost { border-color:rgba(255,255,255,.7); } .end .ghost:hover { background:#fff; color:var(--pencil); }
+  footer { padding:30px var(--pad) calc(34px + env(safe-area-inset-bottom)); font-size:15.5px; color:var(--soft); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px 40px; } footer p { max-width:46em; } footer a { color:var(--ink); }
+
+  @media (max-width:899px) {
+    .top nav a:not(.btn) { display:none; } .brand { font-size:19px; }
+    .hero { grid-template-columns:1fr; padding:0; gap:0; min-height:0; } .hero .say { padding:30px var(--pad) 22px; gap:20px; } .wipe { height:auto; min-height:0; aspect-ratio:1080/1190; }
+    .live .head, .rooms, .film, .steps { grid-template-columns:1fr; } .frame { height:auto; aspect-ratio:4/4.6; margin:0 calc(var(--pad) * -1); width:auto; background-position:46% 50%; }
+    .frame .row { flex-direction:column; align-items:stretch; padding:0 var(--pad); } .rooms > div:last-child { order:-1; } .rooms h2 { order:-3; } .rooms .lead { order:-2; }
+    .view { aspect-ratio:1/1; margin:0 calc(var(--pad) * -1); } .map { max-width:420px; } .film video { justify-self:center; order:2; } }
+  @media (max-width:480px) { .hero .btn, .end .btn { width:100%; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top">HariKrishna AI Studios</a>
+  <nav aria-label="Page"><a href="#frame">3D flat</a><a href="#rooms">Rooms</a><a href="#video">Video</a><a href="#how">How it works</a>
+    <a class="btn line" href="https://wa.me/919408877393?text=Hello%2C%20I%20saw%20the%203D%20flat%20demo.%20I%20would%20like%20this%20for%20my%20project.">WhatsApp</a></nav>
+</header>
+<main id="top">
+  <div class="hero">
+    <div class="say">
+      <h1>Your floor plan, ready to walk through.</h1>
+      <p class="lead">We turn a builder's floor plan into a furnished 3D flat. Buyers open one link on their phone and walk through every room, before it is built.</p>
+      <div class="row"><a class="btn red" href="flat.html#go-walk" data-go="go-walk">Walk through the sample flat</a><a class="btn line" href="#video">Watch the video</a></div>
+    </div>
+    <div class="wipe" id="wipe">
+      <img src="img/flat.webp" alt="The same flat as a furnished 3D model, seen from above" fetchpriority="high">
+      <img id="draw" src="img/drawing.webp" alt="Hand-drawn floor plan of a two-bedroom flat" fetchpriority="high">
+      <div class="edge" id="edge"></div>
+      <input id="slide" type="range" min="0" max="100" step="0.1" value="0" aria-label="Slide between the drawing and the 3D flat">
+      <div class="grip" id="grip"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+    </div>
+  </div>
+
+  <section class="live" id="flat">
+    <div class="head"><h2>Step inside the sample 2BHK</h2><p class="lead">Walk at your own pace with the arrows, or let the tour take you through every room in about a minute.</p></div>
+    <div class="frame" id="frame"><div class="row">
+      <a class="btn pale" href="flat.html#go-walk" data-go="go-walk">Walk yourself</a><a class="btn red" href="flat.html#go-tour" data-go="go-tour"><svg width="15" height="17" viewBox="0 0 15 17" fill="currentColor" aria-hidden="true"><path d="M0 0l15 8.500L0 17z"/></svg>Auto tour</a></div></div>
+    <div class="under"><span>On a phone that supports AR, you can also place this flat on your own table.</span><a href="flat.html">Open the 3D flat full screen</a></div>
+  </section>
+
+  <section class="rooms" id="rooms">
+    <h2>Every room, from the plan</h2><p class="lead">Tap a room name, or a room on the drawing, to see it finished.</p>
+    <div class="map"><img src="img/drawing.webp" alt="" loading="lazy"><svg viewBox="0 0 1080 1260" id="map" aria-hidden="true"></svg></div>
+    <div><div class="view" id="view"></div><div class="cap" aria-live="polite"><b id="rn"></b><span id="rs"></span></div><div class="pick" id="pick" role="group" aria-label="Rooms"></div></div>
+  </section>
+
+  <section class="film" id="video">
+    <video controls playsinline preload="none" poster="img/video_poster.jpg" src="walkthrough.mp4" aria-label="Walkthrough video of the sample flat, 29 seconds"></video>
+    <div class="say"><h2>A video to send on WhatsApp</h2><p class="lead">In 29 seconds the plan draws itself, becomes the real flat, and takes the buyer through the rooms. It is vertical and has music, so it also suits Instagram and the TV in your site office.</p><p class="lead">The link, the images and the video come from the same 3D model, so they always match.</p></div>
+  </section>
+
+  <section class="steps" id="how">
+    <h2>From your plan to one link</h2>
+    <ol>
+      <li><div><b>You send the floor plan</b><span>PDF, image or CAD file, with room sizes. Add your project name, logo and colour choices if you have them.</span></div></li>
+      <li><div><b>We build and furnish the flat</b><span>Walls, doors, windows, kitchen and bathroom, checked against the sizes on your plan.</span></div></li>
+      <li><div><b>You or your architect check it</b><span>One round of corrections is included.</span></div></li>
+      <li><div><b>You get everything to share</b><span>The walkthrough link, room images, the video and the 3D file.</span></div></li>
+    </ol>
+  </section>
+
+  <div class="end"><h2>Send us one floor plan</h2><p class="lead">Message us on WhatsApp and tell us how many flat types your project has.</p>
+    <div class="row"><a class="btn pale" href="https://wa.me/919408877393?text=Hello%2C%20I%20saw%20the%203D%20flat%20demo.%20I%20would%20like%20this%20for%20my%20project.">WhatsApp 94088 77393</a><a class="btn ghost" href="tel:+919408877393">Call us</a></div></div>
+</main>
+<footer><p>The sample 2BHK was made from a test plan, not a real project. Furniture shows what is possible and is not part of a sale.</p><a href="credits.txt" target="_blank" rel="noopener">3D model credits</a></footer>
+<script>
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// --- hero: the red-pencil drawing wipes corner to corner into the real flat
+const wipe = $('wipe'), slide = $('slide'); let p = 0, auto = 0;
+function paint() {
+  const k = p*2, q = v => (v*100).toFixed(2)+'%', W = wipe.clientWidth, H = wipe.clientHeight, L = Math.hypot(W, H);
+  $('draw').style.clipPath = k <= 1 ? `polygon(${q(k)} 0,100% 0,100% 100%,0 100%,0 ${q(k)})` : `polygon(100% ${q(k-1)},100% 100%,${q(k-1)} 100%)`;
+  const e = $('edge'); e.style.height = L*1.2+'px'; e.style.transform = `translate(${W*p-2}px,${H*p-L*.6}px) rotate(${Math.atan2(W, H)}rad)`; e.style.opacity = p < .02 || p > .98 ? 0 : 1;
+  const g = Math.min(.93, Math.max(.07, p)); $('grip').style.left = q(g); $('grip').style.top = q(g);
+}
+slide.addEventListener('input', () => { auto = 0; p = slide.value/100; paint(); });
+addEventListener('resize', paint); paint();
+const ease = t => t < .5 ? 4*t*t*t : 1-Math.pow(-2*t+2, 3)/2;
+function run() { if (still) { p = .5; slide.value = 50; paint(); return; } const id = auto = 1; let t0;
+  const f = t => { if (!auto) return; t0 ??= t; const s = Math.min(1, (t-t0-900)/2600); if (s > 0) { p = ease(s)*.56; slide.value = p*100; paint(); } if (s < 1) requestAnimationFrame(f); else auto = 0; }; requestAnimationFrame(f); }
+$('draw').decode().catch(() => {}).then(run);
+// --- 3D flat: opens inside the page on a computer; a phone gets it full screen (AR needs that)
+document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { if (innerWidth < 900) return; e.preventDefault(); 
+  loadMap(); $('frame').scrollIntoView({ block:'center' }); ready.then(async f => { await seen(); await new Promise(r => setTimeout(r, 350)); f.focus({ preventScroll:true }); f.contentWindow.postMessage(a.dataset.go === 'go-tour' ? 'tour' : 'walk', location.origin); }); });
+// the live 3D map loads quietly as the visitor scrolls near it, so a tap zooms straight in with nothing to swap
+let asked = false, open3d; const ready = new Promise(r => open3d = r);
+const seen = () => new Promise(r => { const o = new IntersectionObserver(e => { if (e.some(x => x.intersectionRatio > .85)) { o.disconnect(); r(); } }, { threshold:[.86,.95] }); o.observe($('frame')); setTimeout(r, 2500); });
+function loadMap() { if (asked || innerWidth < 900) return; asked = true; const f = document.createElement('iframe'); f.src = 'flat.html?embed'; f.title = '3D sample flat'; f.allow = 'fullscreen; xr-spatial-tracking'; $('frame').append(f);
+  f.onload = () => { const m = f.contentDocument.getElementById('mv'), ok = () => setTimeout(() => { $('frame').classList.add('on'); open3d(f); }, 1000); m.loaded ? ok() : m.addEventListener('load', ok, { once:true }); }; }
+new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); loadMap(); } }, { rootMargin:'900px' }).observe($('frame'));
+// --- rooms: [name, size, picture, tall, plan rectangle in feet]
+const R = [ ['Living room',"20' × 16' with dining",'living',0,[0,0,12.4,16]], ['Dining',"part of the living room",'dining',0,[12.4,0,7.6,8.6]], ['Mandir',"beside the kitchen",'pooja',1,[17,10.6,3,4.2]], ['Kitchen',"16' × 12'",'kitchen',0,[20,0,16,12]],
+  ['Bedroom 1',"14' × 16'",'bedroom1',0,[0,16,14,16]], ['Bedroom 2',"16' × 20'",'bedroom2',0,[20,12,16,20]], ['Bathroom',"6' × 10'",'bath',1,[14,22,6,10]], ['Balcony',"11' × 5'",'balcony',1,[1,-5,11,5]] ];
+const X0 = 45, Y0 = 183, S = 27.7;
+function show(i) { const r = R[i]; let im = $('view').querySelector(`[data-i="${i}"]`);
+  if (!im) { im = new Image(); im.dataset.i = i; im.alt = `${r[0]} of the sample flat`; if (r[3]) im.className = 'tall'; im.srcset = `img/${r[2]}_s.webp ${r[3] ? 660 : 960}w, img/${r[2]}.webp ${r[3] ? 1050 : 1760}w`; im.sizes = r[3] ? '(max-width:899px) 75vw, 42vw' : '(max-width:899px) 160vw, 62vw'; im.src = `img/${r[2]}.webp`; $('view').append(im); void im.offsetWidth; }
+  const on = () => { if (cur !== i) return; $('view').querySelectorAll('img').forEach(x => x.classList.toggle('on', x === im)); }; cur = i; im.complete ? on() : im.onload = on;
+  $('rn').textContent = r[0]; $('rs').textContent = r[1]; $('pick').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); $('map').querySelectorAll('rect').forEach(q => q.classList.toggle('on', +q.dataset.i === i)); }
+let cur = 0;
+[0,3,4,5,6,7,1,2].forEach(i => { const [x,y,w,h] = R[i][4], q = document.createElementNS('http://www.w3.org/2000/svg','rect'); q.dataset.i = i; q.setAttribute('x', X0+x*S); q.setAttribute('y', Y0+y*S); q.setAttribute('width', w*S); q.setAttribute('height', h*S); q.onclick = () => show(i); $('map').append(q); });
+R.forEach((r, i) => { const b = document.createElement('button'); b.textContent = r[0]; b.onclick = () => show(i); $('pick').append(b); });
+new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); show(0); } }, { rootMargin:'600px' }).observe($('rooms'));
+</script>
+</body>
+</html>

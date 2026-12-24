@@ -1,0 +1,21 @@
+3D MODEL CREDITS - Sample 2BHK demo by HariKrishna AI Studios
+
+These objects are used under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). We changed their colours and sizes and simplified them.
+
+- blender 2: Articraft Data, Matt Zhou et al., record rec_blender_505cbaf0d2fe46acb5569c11e86ab410, CC BY 4.0; modified: rewritten as a sand3d program; via Sand3D by Sandflow (https://sandflow.ai/sand3d/), CC BY 4.0; modified: rewritten/exported as GLB
+
+- electric kettle with hinged lid: Articraft Data, Matt Zhou et al., record rec_electric_kettle_with_hinged_lid_645d8d7f49bc40ff899c98369703b961, CC BY 4.0; modified: rewritten as a sand3d program; via Sand3D by Sandflow (https://sandflow.ai/sand3d/), CC BY 4.0; modified: rewritten/exported as GLB
+
+- faucet with side handle: Articraft Data, Matt Zhou et al., record rec_faucet_with_side_handle_bbb52e952e294e2da9be6446a7928021, CC BY 4.0; modified: rewritten as a sand3d program; via Sand3D by Sandflow (https://sandflow.ai/sand3d/), CC BY 4.0; modified: rewritten/exported as GLB
+
+- floor lamp: Articraft Data, Matt Zhou et al., record rec_floor_lamp_0fb849bdda694d9d8c845cad11eb1fca, CC BY 4.0; modified: rewritten as a sand3d program; via Sand3D by Sandflow (https://sandflow.ai/sand3d/), CC BY 4.0; modified: rewritten/exported as GLB
+
+- frontload washing machine 2: Articraft Data, Matt Zhou et al., record rec_frontload_washing_machine_0005, CC BY 4.0; modified: rewritten as a sand3d program; via Sand3D by Sandflow (https://sandflow.ai/sand3d/), CC BY 4.0; modified: rewritten/exported as GLB
+
+- lighting: NVIDIA SimReady assets: "lamp_table_bedside_a01" by NVIDIA, https://huggingface.co/datasets/nvidia/simready-assets/tree/653d91e182011f357cf1644013cc94ddf194d349/lamp_table_bedside_a01, CC BY 4.0; modified: rewritten as a sand3d program; via Sand3D by Sandflow (https://sandflow.ai/sand3d/), CC BY 4.0; modified: rewritten/exported as GLB
+
+- microwave oven 3: Articraft Data, Matt Zhou et al., record rec_microwave_oven_0f06782138354e4e8f4c205b231852dd, CC BY 4.0; modified: rewritten as a sand3d program; via Sand3D by Sandflow (https://sandflow.ai/sand3d/), CC BY 4.0; modified: rewritten/exported as GLB
+
+- refrigerator with hinged doors 3: Articraft Data, Matt Zhou et al., record rec_refrigerator_with_hinged_doors_13ed8a8d5ea1499d91ed6903296cff8f, CC BY 4.0; modified: rewritten as a sand3d program; via Sand3D by Sandflow (https://sandflow.ai/sand3d/), CC BY 4.0; modified: rewritten/exported as GLB
+
+Other furniture, plants, textures and light: Poly Haven (https://polyhaven.com), CC0, and our own work.

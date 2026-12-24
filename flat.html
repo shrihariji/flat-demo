@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sample 2BHK · walk through it in 3D</title>
+<meta name="description" content="Turn the flat, step into every room, and place it on your table in AR. Demo by HariKrishna AI Studios.">
+<meta property="og:title" content="Sample 2BHK · walk through it in 3D">
+<meta property="og:image" content="share.jpg">
+<meta name="theme-color" content="#2b241e">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+  :root { --ink:#fbf6ee; --soft:#cdbfae; --accent:#d9783f; --glass:rgba(35,28,23,.78); --line:rgba(255,255,255,.16); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:#2b241e; color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; overflow:hidden; }
+  body { display:flex; flex-direction:column; height:100dvh; }
+  button,a { font:inherit; color:inherit; } button { cursor:pointer; }
+  button:focus-visible, a:focus-visible { outline:3px solid #ffd2ad; outline-offset:2px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px 10px; }
+  h1 { font-size:21px; margin:0; letter-spacing:-.2px; } .sub { margin:1px 0 0; font-size:14px; color:var(--soft); }
+  .home { flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.09); } .ttl { flex:1; min-width:0; }
+  .embed .home, .embed footer, .embed .act { display:none; } .embed .rooms { padding-bottom:13px; }
+  .tabs { display:flex; background:rgba(255,255,255,.09); border-radius:999px; padding:4px; flex:none; }
+  .tabs button { border:0; background:none; padding:9px 15px; min-height:40px; border-radius:999px; font-size:15px; font-weight:600; }
+  .tabs button.on { background:var(--ink); color:#2b241e; }
+  main { position:relative; flex:1; min-height:0; overflow:hidden; }
+  model-viewer { position:absolute; inset:0; width:100%; height:100%; --poster-color:transparent; --progress-bar-color:var(--accent); background:none; }
+  main { background:radial-gradient(ellipse 75% 60% at 50% 46%, #a9937c 0%, #6d5c4d 55%, #3a3029 100%); }
+  main::before { content:""; position:absolute; inset:0; opacity:0; transition:opacity .7s; background:linear-gradient(#a9c6da 0%, #dfe9ec 49%, #c9d2c8 52%, #8f9c8a 100%); } .inside::before { opacity:1; }
+  .flying #pad, .flying #go, .flying .hint, .flying #back { opacity:0 !important; pointer-events:none; } #pad, #go, #back { transition:opacity .45s; } .flying .spot { opacity:0; pointer-events:none; }
+  #plan2d { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#faf8f4; }
+  .plan #plan2d { display:block; } .plan model-viewer, .plan #load, .plan .hint, .plan #size, .plan #back { display:none !important; }
+  .spot { background:var(--glass); border:1px solid var(--line); border-radius:12px; padding:7px 11px; min-height:40px; font:600 14px/1.15 "Segoe UI",system-ui,sans-serif;
+    color:var(--ink); text-align:center; white-space:nowrap; transition:opacity .25s; }
+  .spot small { display:block; font-weight:500; font-size:12.5px; color:var(--soft); }
+  .inside .spot { opacity:0; pointer-events:none; }
+  .hint { position:absolute; left:50%; top:12px; transform:translateX(-50%); background:var(--glass); border-radius:999px; padding:9px 16px; font-size:14.5px; white-space:nowrap; pointer-events:none; transition:opacity .6s; }
+  .hint.off { opacity:0; }
+  #back { display:none; position:absolute; left:12px; top:12px; border:0; background:var(--ink); color:#2b241e; font-weight:700; font-size:15px; border-radius:999px; padding:11px 17px; min-height:44px; box-shadow:0 4px 16px rgba(0,0,0,.3); }
+  .inside #back { display:block; } .inside .hint { top:66px; }
+  #where { display:none; position:absolute; right:12px; top:12px; background:var(--glass); border-radius:12px; padding:7px 13px; font-weight:700; font-size:15px; text-align:right; pointer-events:none; }
+  #where small { display:block; font-weight:500; font-size:13px; color:var(--soft); } .inside #where { display:block; } .plan #where { display:none; }
+  #dot { position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; border:3px solid #fff; opacity:0; pointer-events:none; }
+  #dot.go { animation:ping .6s ease-out; } @keyframes ping { 0%{opacity:.95; transform:scale(.3)} 100%{opacity:0; transform:scale(1.25)} }
+  .rooms { display:flex; gap:8px; overflow-x:auto; padding:11px 14px 9px; scrollbar-width:none; } .rooms::-webkit-scrollbar { display:none; }
+  .rooms button { flex:none; border:1px solid var(--line); background:rgba(255,255,255,.07); border-radius:999px; padding:9px 15px; min-height:42px; font-size:15px; font-weight:600; }
+  .rooms button.on { background:var(--accent); border-color:var(--accent); color:#24170e; }
+  .act { display:flex; gap:10px; align-items:center; padding:0 14px 12px; }
+  #ar { flex:1; border:0; background:var(--accent); color:#24170e; border-radius:14px; padding:13px 16px; min-height:50px; font-size:17px; font-weight:700; }
+  #size { display:flex; background:rgba(255,255,255,.09); border-radius:14px; padding:4px; flex:none; }
+  #size button { border:0; background:none; border-radius:10px; padding:9px 12px; min-height:42px; font-size:14.5px; font-weight:600; } #size button.on { background:var(--ink); color:#2b241e; }
+  .noar { flex:1; font-size:14.5px; color:var(--soft); padding:8px 2px; }
+  footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); font-size:13.5px; color:var(--soft); }
+  footer b { display:block; font-size:15.5px; color:var(--ink); }
+  .cr { display:block; width:max-content; padding:5px 0 2px; font-size:12.5px; color:var(--soft); }
+  .wa { background:#25a35a; color:#04190c; text-decoration:none; padding:11px 16px; border-radius:999px; font-weight:700; font-size:15px; flex:none; }
+  #go { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); display:flex; gap:10px; }
+  #go button { position:relative; border:0; background:var(--ink); color:#2b241e; font-weight:700; font-size:16px; white-space:nowrap;
+    border-radius:999px; padding:12px 22px; min-height:48px; box-shadow:0 6px 22px rgba(0,0,0,.38); overflow:hidden; } .plan #go { display:none; } #go #auto { background:var(--accent); color:#24170e; } .touring #auto { display:none; }
+  #walk i { position:absolute; left:0; bottom:0; height:4px; width:100%; background:var(--accent); transform:scaleX(0); transform-origin:0 50%; }
+  #dip { position:absolute; inset:0; background:#2b241e; opacity:0; pointer-events:none; transition:opacity .28s ease-in-out; } #dip.on { opacity:1; }
+  .touring .hint { opacity:0; } .inside:not(.touring) #walk { display:none; }
+  #pad { display:none; position:absolute; left:50%; bottom:12px; transform:translateX(-50%); grid-template-columns:repeat(3,60px); gap:6px; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .inside:not(.touring) #pad { display:grid; } .plan #pad { display:none !important; }
+  #pad button { height:54px; border:1px solid var(--line); border-radius:16px; background:var(--glass); font-size:22px; line-height:1; padding:0; touch-action:none; -webkit-touch-callout:none; }
+  #pad button svg { width:26px; height:26px; fill:none; stroke:var(--ink); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+  #pad button.on { background:var(--accent); } #pad .f { grid-column:2; } #pad .l { grid-column:1; }
+  .inside:not(.touring) #go { left:auto; right:12px; bottom:12px; transform:none; }
+  .inside:not(.touring) #go #auto { background:var(--glass); color:var(--ink); min-height:44px; padding:9px 12px; font-size:13.5px; }
+  #load { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#3a3029 url(poster.jpg) center/cover; transition:opacity .7s; font-size:16px; font-weight:600; }
+  #load span { background:var(--glass); padding:10px 18px; border-radius:999px; } #load.done { opacity:0; pointer-events:none; }
+  @media (max-width:599px) { header { gap:9px; padding-left:11px; padding-right:11px; } h1 { font-size:19px; } .sub { font-size:13px; white-space:nowrap; } .tabs button { padding:9px 11px; font-size:14.5px; } #pad { left:12px; transform:none; } .spot { padding:9px 11px; font-size:13.5px; min-height:0; } .spot small { display:none; } footer span { font-size:12.5px; } #ar { font-size:16px; padding:12px 10px; } }
+  @media (min-width:900px) { .rooms { justify-content:center; } .act { justify-content:center; } #ar { flex:none; min-width:300px; } .noar { flex:none; } header,footer { padding-left:28px; padding-right:28px; } }
+  @media (max-height:640px) { footer span { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html" aria-label="Back to the main page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div class="ttl"><h1>Sample 2BHK</h1><p class="sub">36' × 32' · 2 balconies</p></div>
+  <div class="tabs"><button id="t3d" class="on">3D flat</button><button id="tplan">2D plan</button></div>
+</header>
+<main id="stage">
+  <model-viewer id="mv" src="house.glb" ios-src="" alt="Furnished 3D model of the sample 2BHK flat"
+    camera-controls disable-pan disable-tap interaction-prompt="none" touch-action="none"
+    camera-orbit="-28deg 50deg 21m" camera-target="5.5m 0.3m 5m" field-of-view="38deg"
+    min-camera-orbit="auto 0deg 9m" max-camera-orbit="auto 80deg 30m" min-field-of-view="20deg" max-field-of-view="75deg" interpolation-decay="140"
+    environment-image="neutral" exposure="1" tone-mapping="neutral" shadow-intensity="0.9" shadow-softness="0.9"
+    ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor"><button slot="ar-button" style="display:none"></button></model-viewer>
+  <img id="plan2d" src="plan_2d.png" alt="2D floor plan of the sample 2BHK with room sizes">
+  <div class="hint" id="hint">Drag to turn · tap a room to step inside</div>
+  <div id="dip"></div>
+  <button id="back">← Whole flat</button>
+  <div id="go"><button id="walk"><span id="walkt">Walk yourself</span><i id="walkp"></i></button><button id="auto">▶ Auto tour</button></div>
+  <div id="pad" role="group" aria-label="Walk">
+    <button class="f" data-k="f" aria-label="Walk forward"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+    <button class="l" data-k="l" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M5 9h9a5 5 0 0 1 0 10h-3M9 4.500 4.500 9 9 13.500"/></svg></button>
+    <button data-k="b" aria-label="Walk back"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button>
+    <button data-k="r" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M19 9h-9a5 5 0 0 0 0 10h3M15 4.500 19.500 9 15 13.500"/></svg></button>
+  </div>
+  <div id="load"><span id="pct">Opening the flat…</span></div>
+  <div id="where"></div><div id="dot"></div>
+</main>
+<nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+<div class="act" id="act">
+  <button id="ar">See it in your room (AR)</button>
+  <div id="size"><button id="stable" class="on">Table size</button><button id="slife">Life size</button></div>
+</div>
+<footer><div><b>HariKrishna AI Studios</b><span>3D + AR flat viewer for builders · 94088 77393</span><a class="cr" href="credits.txt" target="_blank" rel="noopener">3D model credits</a></div>
+  <a class="wa" href="https://wa.me/919408877393?text=I%20saw%20the%203D%20flat%20demo">WhatsApp us</a></footer>
+<script>if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');</script>
+<script type="module">
+const $ = id => document.getElementById(id), mv = $('mv'), stage = $('stage'), FT = 0.3048, EYE = 1.47;
+// room rectangles in plan feet; 'eye' = where you stand, 'look' = what you face when you step in
+const ROOMS = [
+  { n:'Living', s:"20' × 16'", x:[0,20], y:[0,16], eye:[2.6,14.6], look:[15.5,6.0] },
+  { n:'Kitchen', s:"16' × 12'", x:[20,36], y:[0,12], eye:[21.4,11.0], look:[31.5,3.6] },
+  { n:'Bedroom 1', s:"14' × 16'", x:[0,14], y:[16,32], eye:[9.6,30.4], look:[5.2,18] },
+  { n:'Bedroom 2', s:"16' × 20'", x:[20,36], y:[12,32], eye:[24.0,29.4], look:[29.6,15] },
+  { n:'Bath', s:"6' × 10'", x:[14,20], y:[22,32], eye:[15.6,30.6], look:[18.2,23.4] },
+  { n:'Balcony', s:"11' × 5'", x:[1,12], y:[-5,0], eye:[10.4,-1.4], look:[3,-3.2], hide:true },
+  { n:'Balcony 2', s:"11' × 4'", x:[3,14], y:[32,36], eye:[12.4,33.4], look:[4,34.6], hide:true },
+  { n:'Passage', s:"", x:[14,20], y:[16,22], hide:true, silent:true } ];
+let inside = false, touched = false;
+const BASE = { orbit:'-28deg 50deg 21m', target:'5.5m 0.3m 5m' };
+const wide = () => (stage.clientWidth / stage.clientHeight);
+const fitR = () => { const r = 17.5 * Math.max(1, 1.02 / Math.min(wide(), 1.02)); return Math.min(30, Math.max(14, r)); };
+const mapR = top => fitR() * (wide() > 1 ? 1.2 : top ? 1.12 : 1.06);
+function overview(top) {
+  endTour(true);
+  hint('Drag to turn · tap a room to step inside');
+  inside = false; stage.classList.remove('inside'); mark(null); indoor(false); mv.orbitSensitivity = 1;
+  mv.minCameraOrbit = 'auto 0deg 7m'; mv.maxCameraOrbit = 'auto 80deg 32m'; mv.minFieldOfView = '20deg'; mv.maxFieldOfView = '60deg';
+  mv.cameraTarget = BASE.target; mv.fieldOfView = '38deg'; mv.cameraOrbit = `${top ? '0deg 0deg' : '-28deg 50deg'} ${mapR(top).toFixed(1)}m`;
+}
+function stand(xf, yf, theta) {           // put the visitor's eye at a plan point; the orbit camera becomes a head turn
+  inside = true; stage.classList.add('inside'); indoor(true); mv.orbitSensitivity = -.32;   // minus: the room follows the finger, as in Street View
+  mv.minCameraOrbit = 'auto 62deg 0.05m'; mv.maxCameraOrbit = 'auto 112deg 0.05m';
+  mv.minFieldOfView = '45deg'; mv.maxFieldOfView = '80deg'; mv.fieldOfView = wide() < 1 ? '76deg' : '58deg';
+  mv.cameraTarget = `${(xf*FT).toFixed(3)}m ${EYE}m ${(yf*FT).toFixed(3)}m`;
+  if (theta !== undefined) mv.cameraOrbit = `${theta.toFixed(3)}rad 88deg 0.05m`;
+  const r = ROOMS.find(r => xf > r.x[0] && xf < r.x[1] && yf > r.y[0] && yf < r.y[1]); mark(r);
+}
+const HINT = 'Hold the arrows to walk · drag to look around';
+async function enter(r) { endTour(true); const a = Math.atan2(r.eye[0]-r.look[0], r.eye[1]-r.look[1]); if (await arrive(r.eye[0], r.eye[1], a)) hint(HINT); }
+// --- the flight between the 3D map and a spot in the flat: over the roofless walls, down like a lift, then the head comes up. One move, no cut.
+function curve(P) { const n = P.length, h = [], d = [], m = Array(n).fill(0);                              // monotone: never overshoots, starts and ends at rest
+  for (let i = 0; i < n-1; i++) { h[i] = P[i+1][0]-P[i][0]; d[i] = (P[i+1][1]-P[i][1])/h[i]; }
+  for (let i = 1; i < n-1; i++) if (d[i-1]*d[i] > 0) { const a = 2*h[i]+h[i-1], c = h[i]+2*h[i-1]; m[i] = (a+c)/(a/d[i-1]+c/d[i]); }
+  return s => { let i = 0; while (i < n-2 && s > P[i+1][0]) i++; const t = Math.min(1, Math.max(0, (s-P[i][0])/h[i])), t2 = t*t, t3 = t2*t;
+    return (2*t3-3*t2+1)*P[i][1] + (t3-2*t2+t)*h[i]*m[i] + (3*t2-2*t3)*P[i+1][1] + (t3-t2)*h[i]*m[i+1]; }; }
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let flight = 0, flying = false;
+function fly(map, spot, down) {               // map = {orbit, target, fov} outside; spot = {x, z, th, ph, fov} inside (metres, radians, degrees)
+  const id = ++flight, o = map.orbit, D = Math.PI/180, t0 = map.target;
+  const C = [t0.x+o.radius*Math.sin(o.phi)*Math.sin(o.theta), t0.y+o.radius*Math.cos(o.phi), t0.z+o.radius*Math.sin(o.phi)*Math.cos(o.theta)];
+  const turn = Math.atan2(Math.sin(spot.th-o.theta), Math.cos(spot.th-o.theta));
+  const H = curve([[0,C[1]],[.58,3.1],[.74,2.02],[1,EYE]]), XZ = curve([[0,0],[.6,1],[1,1]]), PH = curve([[0,o.phi/D],[.5,Math.min(43, Math.max(o.phi/D, 34))],[.74,47],[1,spot.ph/D]]), TH = curve([[0,0],[1,1]]), FV = curve([[0,map.fov],[.74,spot.fov],[1,spot.fov]]);
+  mv.minCameraOrbit = 'auto 0deg 0.05m'; mv.maxCameraOrbit = 'auto 112deg 40m'; mv.minFieldOfView = '15deg'; mv.maxFieldOfView = '80deg';
+  flying = true; stage.classList.add('flying'); let roof = !down;
+  const put = s => { const h = H(s), k = XZ(s), th = o.theta+turn*TH(s), ph = PH(s)*D, x = C[0]+(spot.x-C[0])*k, z = C[2]+(spot.z-C[2])*k, R = s >= 1 ? .05 : Math.max(.05, o.radius*(h-EYE)/(C[1]-EYE));
+    mv.cameraTarget = `${(x-R*Math.sin(ph)*Math.sin(th)).toFixed(4)}m ${(h-R*Math.cos(ph)).toFixed(4)}m ${(z-R*Math.sin(ph)*Math.cos(th)).toFixed(4)}m`;
+    mv.cameraOrbit = `${th.toFixed(5)}rad ${ph.toFixed(5)}rad ${R.toFixed(4)}m`; mv.fieldOfView = FV(s).toFixed(2)+'deg'; mv.jumpCameraToGoal();
+    if ((s > .745) !== roof) { roof = !roof; indoor(roof); stage.classList.toggle('inside', roof); } };       // ceiling and fans switch while they are above the picture
+  const T = calm ? 1 : down ? 4200 : 3200;
+  return new Promise(done => { let a, run = 0; fly.hold = s => { flight++; put(s); };
+    const f = now => { if (flight !== id) return done(false); a ??= now; run += Math.min(34, now-a); a = now; const s = Math.min(1, run/T); put(down ? s : 1-s);     // a slow frame delays the flight, it never makes it jump
+    if (s < 1) requestAnimationFrame(f); else { flying = false; stage.classList.remove('flying'); done(true); } }; requestAnimationFrame(f); }); }
+// on tall screens the viewer widens the angle it is given; undo that when reading it back, or the picture jerks as a flight starts
+const tan = d => Math.tan(d*Math.PI/360), aspect = () => mv.clientWidth/mv.clientHeight; let ideal = 0;
+const zoomNow = () => Math.atan(tan(mv.getFieldOfView())/Math.max(1, ideal/aspect()))*360/Math.PI;
+mv.addEventListener('load', () => setTimeout(() => { if (!ideal && !inside && !flying && parseFloat(mv.fieldOfView) === 38) { const k = tan(mv.getFieldOfView())/tan(38); if (k > 1.001) ideal = k*aspect(); } }, 700));
+const land = () => ({ fov: wide() < 1 ? 76 : 58 });
+async function arrive(xf, yf, th) {           // true = we got there and nothing else was tapped meanwhile
+  if (inside && !flying) { stand(xf, yf, th); return true; }
+  if (flying) { flight++; await wait(20); }
+  $('hint').classList.add('off'); mark(null); mv.orbitSensitivity = 1;
+  if (!await fly({ orbit:mv.getCameraOrbit(), target:mv.getCameraTarget(), fov:zoomNow() }, { x:xf*FT, z:yf*FT, th, ph:88*Math.PI/180, ...land() }, true)) return false;
+  stand(xf, yf, th); mv.jumpCameraToGoal(); return true; }
+async function leave() {                       // the same flight backwards
+  if (!inside || flying) { flight++; flying = false; stage.classList.remove('flying'); overview(); return; }
+  endTour(true); const o = mv.getCameraOrbit(), t = mv.getCameraTarget(), [x, y, z] = BASE.target.split(' ').map(parseFloat); inside = false; mark(null);
+  if (await fly({ orbit:{ theta:-28*Math.PI/180, phi:50*Math.PI/180, radius:mapR() }, target:{ x, y, z }, fov:38 }, { x:t.x, z:t.z, th:o.theta, ph:o.phi, fov:zoomNow() }, false)) { overview(); mv.jumpCameraToGoal(); } }
+function mark(r) {
+  $('where').innerHTML = r ? `${r.n}${r.s ? `<small>${r.s}</small>` : ''}` : '';
+  document.querySelectorAll('.rooms button').forEach(b => b.classList.toggle('on', b.dataset.n === (r ? r.n : inside ? '' : 'Whole flat')));
+}
+let ht; function hint(t) { const h = $('hint'); h.textContent = t; h.classList.remove('off'); clearTimeout(ht); ht = setTimeout(() => h.classList.add('off'), 6000); }
+// chips + labels
+const chip = (n, f) => { const b = document.createElement('button'); b.textContent = n; b.dataset.n = n; b.onclick = () => { show2d(false); f(); }; $('rooms').appendChild(b); };
+chip('Whole flat', () => leave()); chip('From above', () => { flight++; flying = false; stage.classList.remove('flying'); overview(true); mark({ n:'From above' }); });
+ROOMS.forEach((r, i) => {
+  if (r.eye && !r.hide) chip(r.n, () => enter(r));
+  if (!r.eye || r.hide) return;
+  const b = document.createElement('button'); b.className = 'spot'; b.slot = 'hotspot-' + i;
+  b.dataset.position = `${(r.x[0]+r.x[1])/2*FT}m 0.9m ${(r.y[0]+r.y[1])/2*FT}m`; b.dataset.normal = '0m 1m 0m';
+  b.innerHTML = `${r.n}<small>${r.s}</small>`; b.onclick = () => enter(r); mv.appendChild(b);
+});
+// --- the walk: one unbroken route through the open doors. [seconds, x ft, y ft, heading]; heading 0 = up on the plan, 90 = left, -90 = right, unwrapped so turns go the short way
+const PATH = [ [0,1.7,14.2,-58],[3,5.4,13.9,-38],[7,9.6,13.4,-62],[10,14,11.6,-80],[13,16.8,8.9,-84],[16,20.6,7.7,-78],[19,23,9.6,-60],[21.5,24.1,9.9,-48],   // living, mandir, kitchen
+  [25,21.8,8.4,55],[27.5,18.6,8.4,112],[30,17,11.6,165],[32.5,17,16.4,196],[35,17.6,19.2,256],[37.5,21.4,19.9,278],[40.5,24.3,22.6,326],[44,24.8,24.4,338],   // back out, passage, bedroom 2
+  [47.5,22.4,20.6,436],[50,18.6,19.5,462],[52.5,17.6,21.2,528],[55,17.7,23.5,540],[57,17.6,23.4,532],[60,16.2,18.9,466],                                      // bath
+  [62.5,12.3,18.7,468],[65,9.8,20.4,488],[68,9.6,25.5,452],[71.5,9.6,29.2,386],[74,9.6,29.6,382] ];                                                            // bedroom 1
+const PACE = 1.25, LAST = PATH[PATH.length-1][0];
+const SL = [1,2,3].map(k => { const n = PATH.length, h = [], d = [], m = Array(n).fill(0);             // monotone curve: smooth, never swings wide of the points into a wall
+  for (let i = 0; i < n-1; i++) { h[i] = PATH[i+1][0]-PATH[i][0]; d[i] = (PATH[i+1][k]-PATH[i][k])/h[i]; }
+  for (let i = 1; i < n-1; i++) if (d[i-1]*d[i] > 0) { const a = 2*h[i]+h[i-1], c = h[i]+2*h[i-1]; m[i] = (a+c)/(a/d[i-1]+c/d[i]); } return m; });
+function at(t) { let i = 0; while (i < PATH.length-2 && t > PATH[i+1][0]) i++; const h = PATH[i+1][0]-PATH[i][0], s = Math.min(1, Math.max(0, (t-PATH[i][0])/h)), s2 = s*s, s3 = s2*s;
+  return [1,2,3].map(k => (2*s3-3*s2+1)*PATH[i][k] + (s3-2*s2+s)*h*SL[k-1][i] + (3*s2-2*s3)*PATH[i+1][k] + (s3-s2)*h*SL[k-1][i+1]); }
+let tour = 0, tT = 0, tP = 0, tRoom = null;                                                              // tour = number of the running walk, 0 = none
+const label = () => { $('walkt').textContent = tour ? '❚❚ Stop and look around' : 'Walk yourself'; $('auto').textContent = tT > 0 ? '▶ Continue' : '▶ Auto tour'; $('walkp').style.transform = `scaleX(${tour ? tT/LAST : 0})`; stage.classList.toggle('touring', !!tour); };
+function endTour(reset) { tour = 0; if (reset) tT = 0; $('dip').classList.remove('on'); label(); }
+function pose(t) { const [x, y, a] = at(t); mv.cameraTarget = `${(x*FT).toFixed(4)}m ${EYE}m ${(y*FT).toFixed(4)}m`; mv.cameraOrbit = `${(a*Math.PI/180).toFixed(5)}rad 88deg 0.05m`; mv.jumpCameraToGoal();
+  const r = ROOMS.find(r => x > r.x[0] && x < r.x[1] && y > r.y[0] && y < r.y[1]); if (r !== tRoom) mark(tRoom = r); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function walk() {
+  const [x, y, a] = at(tT); let id;
+  if (!inside || flying) { if (!await arrive(x, y, a*Math.PI/180)) return; id = tour = ++tP; label(); tRoom = null; pose(tT); }
+  else { const c = mv.getCameraTarget(), far = Math.hypot(c.x/FT-x, c.z/FT-y); id = tour = ++tP; label();
+    if (far > .3) { $('dip').classList.add('on'); await wait(300); if (tour !== id) return; }
+    else { stand(x, y, a*Math.PI/180); await wait(700); if (tour !== id) return; }                               // same spot: just turn back to the route
+    stand(x, y, a*Math.PI/180); tRoom = null; pose(tT); await wait(120); if (tour !== id) return; $('dip').classList.remove('on'); }
+  let last = performance.now(), run = 0;
+  const step = now => { if (tour !== id) return; const dt = Math.min(.05, Math.max(0, (now-last)/1000)); last = now; run += dt;
+    tT = Math.min(LAST, tT + dt*PACE*Math.min(1, run/1.2)); pose(tT); $('walkp').style.transform = `scaleX(${tT/LAST})`;
+    if (tT < LAST) requestAnimationFrame(step); else finish(id); };
+  requestAnimationFrame(step);
+}
+async function finish(id) { await wait(900); if (tour === id) leave(); }
+function pause() { endTour(false); hint('Hold the arrows to walk · drag to look around'); }
+$('walk').onclick = () => tour ? pause() : start(); $('auto').onclick = walk;
+// --- walking by hand: hold the arrows (or the keyboard), walls and furniture stop you, doorways let you through
+async function start() { tT = 0; if (await arrive(PATH[0][1], PATH[0][2], PATH[0][3]*Math.PI/180)) hint(HINT); }
+const FREE = [ [0,20,0,16],[20,36,0,12],[0,14,16,32],[14,20,16,22],[14,20,22,29.6],[20,36,12,32] ].map(([a,b,c,d]) => [a+.95,b-.95,c+.95,d-.95])     // rooms, a shoulder away from the walls
+  .concat([ [18.8,21.2,5.4,8.6],[15.4,18.6,14.8,17.2],[12.8,15.2,17.3,19.7],[18.8,21.2,18.3,20.7],[16.3,18.7,20.8,23.2] ]);                         // the open doorways
+const SOLID = [ [0,2.2,4,10],[8.7,11.7,3.6,10.4],[4.7,8.1,5.4,8.6],[9.4,11.2,10.8,12.6],[13,18.4,1.8,6.7],[18.2,20,11,14.2],[11.9,13.3,14.2,15.6],[0,3.3,11.4,11.6],     // living + dining
+  [20,36,0,2.4],[33.6,36,0,12],[24.7,30.5,5,8.1],                                                                                                       // kitchen
+  [3.4,9.3,16,23.1],[9.6,11.6,16,18],[11.7,14,23,30.2],[0,2.6,21.8,26.2],[10.8,14,20.1,20.3],                                                           // bedroom 1
+  [24.9,31.1,12,19.6],[25.8,30.2,19.6,20.9],[20,22.3,23.4,30.6],[31.3,33.9,23.9,26.5],[33.4,36,22.2,23.9],[20,23.3,17.7,17.9],                                 // bedroom 2
+  [18.1,20,22.7,26.1],[14,16.9,26.2,27.8],[15.7,15.9,22,25.3],[18.3,19.8,16.2,17.7] ].map(([a,b,c,d]) => [a-.22,b+.22,c-.22,d+.22]);                             // bath, passage plant
+const hit = (L, x, y) => L.some(r => x > r[0] && x < r[1] && y > r[2] && y < r[3]);
+const ok = (x, y) => hit(FREE, x, y) && !hit(SOLID, x, y);
+const held = { f:0, b:0, l:0, r:0 }; let vF = 0, vT = 0, moving = false, tl = 0;
+function go() { if (moving) return; moving = true; tl = performance.now(); requestAnimationFrame(tick); }
+let px = 0, py = 0, th = 0;
+function sync() { const t = mv.getCameraTarget(); px = t.x/FT; py = t.z/FT; }
+function tick(now) {
+  const dt = Math.min(.05, Math.max(0, (now-tl)/1000)); tl = now;
+  if (!inside || tour) { moving = false; vF = vT = 0; return; }
+  const wF = (held.f - held.b) * (held.b ? 2.6 : 4), wT = held.l - held.r, e = 1 - Math.exp(-dt*9);
+  vF += (wF - vF)*e; vT += (wT - vT)*e;
+  const o = mv.getCameraOrbit(); if (Math.abs(vT) < .02) th = o.theta;
+  if (Math.abs(vT) >= .02) { th += vT*1.25*dt; mv.cameraOrbit = `${th.toFixed(4)}rad ${o.phi.toFixed(4)}rad 0.05m`; }
+  if (Math.abs(vF) > .03) {
+    const dx = -Math.sin(th)*vF*dt, dy = -Math.cos(th)*vF*dt, stuck = !ok(px, py);                      // stuck = a tap put you beside a sofa: any step inside the rooms is allowed until you are clear
+    const can = (x, y) => stuck ? hit(FREE, x, y) || !hit(FREE, px, py) && x > .6 && x < 35.4 && y > -4.4 && y < 35.4 : ok(x, y);
+    if (can(px+dx, py+dy)) { px += dx; py += dy; } else if (can(px+dx, py)) px += dx; else if (can(px, py+dy)) py += dy;
+    mv.cameraTarget = `${(px*FT).toFixed(4)}m ${EYE}m ${(py*FT).toFixed(4)}m`;
+    const r = ROOMS.find(r => px > r.x[0] && px < r.x[1] && py > r.y[0] && py < r.y[1]); if (r !== tRoom) mark(tRoom = r);
+  }
+  if (held.f || held.b || held.l || held.r || Math.abs(vF) > .03 || Math.abs(vT) > .02) requestAnimationFrame(tick); else { moving = false; vF = vT = 0; }
+}
+const since = {}, late = {};
+function press(k, on) { clearTimeout(late[k]); const age = performance.now() - (since[k] || 0);
+  if (!on && held[k] && age < 220) { late[k] = setTimeout(() => press(k, false), 230 - age); return; }      // a quick tap = one small step
+  if (on && !held[k]) since[k] = performance.now();
+  if (!!held[k] === on) return; held[k] = on ? 1 : 0; const q = document.querySelector(`#pad [data-k=${k}]`); q.classList.toggle('on', on); if (on && inside && !tour) { if (flying) return; if (!moving) { sync(); th = mv.getCameraOrbit().theta; } go(); } }
+const drop = () => 'fblr'.split('').forEach(k => press(k, false));
+document.querySelectorAll('#pad button').forEach(q => { const k = q.dataset.k;
+  q.addEventListener('pointerdown', e => { e.preventDefault(); q.setPointerCapture(e.pointerId); press(k, true); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n => q.addEventListener(n, () => press(k, false)));
+  q.addEventListener('contextmenu', e => e.preventDefault()); });
+const KEY = { ArrowUp:'f', KeyW:'f', ArrowDown:'b', KeyS:'b', ArrowLeft:'l', KeyA:'l', ArrowRight:'r', KeyD:'r' };
+addEventListener('keydown', e => { const k = KEY[e.code]; if (!k || !inside || tour || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); press(k, true); }, true);
+addEventListener('keyup', e => { const k = KEY[e.code]; if (k) press(k, false); }, true); addEventListener('blur', drop); document.addEventListener('visibilitychange', drop);
+addEventListener('keydown', e => { if (tour && e.key === 'Escape') pause(); });
+$('back').onclick = () => leave();
+// a tap (not a drag): outside = step into the room you tapped; inside = walk to that spot on the floor
+let dn = null;
+mv.addEventListener('pointerdown', e => { if (flying) { dn = { bad:true }; return; } if (tour) { pause(); dn = { bad:true }; return; } dn = dn ? { bad:true } : { x:e.clientX, y:e.clientY, t:performance.now() }; });
+addEventListener('pointercancel', () => dn = null);
+addEventListener('pointerup', e => {
+  const d = dn; dn = null; if (!d || d.bad || !e.composedPath().includes(mv) || e.composedPath().some(n => n.classList && n.classList.contains('spot'))) return;
+  if (Math.hypot(e.clientX-d.x, e.clientY-d.y) > 9 || performance.now()-d.t > 450) return;
+  const h = mv.positionAndNormalFromPoint(e.clientX, e.clientY); if (!h) return;
+  let xf = h.position.x/FT, yf = h.position.z/FT;
+  if (!inside && xf > -.8 && xf < 36.8 && yf > -.8 && yf < 32.8 && h.position.y > .2) { xf = Math.min(35.6, Math.max(.4, xf)); yf = Math.min(31.6, Math.max(.4, yf)); }   // outer wall = the room behind it
+  const r = ROOMS.find(r => xf > r.x[0] && xf < r.x[1] && yf > r.y[0] && yf < r.y[1]); if (!r) return;
+  if (!inside) { if (r.eye) enter(r); return; }
+  if (h.position.y > .12 || h.normal.y < .8) return;                       // only the floor is walkable
+  const m = 1.1, cl = (v, a) => Math.min(a[1]-m, Math.max(a[0]+m, v)); const q = $('dot'), bx = stage.getBoundingClientRect();
+  q.style.left = (e.clientX-bx.left)+'px'; q.style.top = (e.clientY-bx.top)+'px'; q.classList.remove('go'); void q.offsetWidth; q.classList.add('go');
+  stand(cl(xf, r.x), cl(yf, r.y));
+});
+// AR
+let arSrc = 'house_table.glb';
+$('stable').onclick = () => { arSrc = 'house_table.glb'; $('stable').classList.add('on'); $('slife').classList.remove('on'); };
+$('slife').onclick = () => { arSrc = 'house.glb'; $('slife').classList.add('on'); $('stable').classList.remove('on'); };
+// AR uses its own hidden viewer, so the picture on screen never reloads when the size changes
+const arv = {}; const mk = f => { const v = document.createElement('model-viewer'); v.setAttribute('ar',''); v.setAttribute('ar-modes','webxr scene-viewer quick-look');
+  v.setAttribute('ar-scale','auto'); v.setAttribute('loading','eager'); v.setAttribute('src', f); v.style.cssText = 'position:absolute;width:2px;height:2px;left:0;bottom:0;inset:auto auto 0 0;opacity:.01;pointer-events:none'; stage.appendChild(v); return arv[f] = v; };
+$('ar').onclick = async () => {
+  const f = arSrc; if (f === 'house.glb') { mv.activateAR(); return; }
+  const v = arv[f] || mk(f);
+  if (!v.loaded) { $('ar').textContent = 'Getting it ready…'; await new Promise(r => v.addEventListener('load', r, { once:true })); $('ar').textContent = 'Ready · tap again to open'; return; }
+  $('ar').textContent = 'See it in your room (AR)'; v.activateAR();
+};
+mv.addEventListener('progress', e => { const p = Math.round(e.detail.totalProgress*100); $('pct').textContent = p < 100 ? `Opening the flat… ${p}%` : 'Opening the flat…'; });
+mv.addEventListener('error', () => { $('pct').textContent = 'Could not load. Please check the internet and reload.'; });
+mv.addEventListener('load', () => { setTimeout(() => $('load').classList.add('done'), 250); if (!mv.canActivateAR) $('act').innerHTML = '<div class="noar">Open this link on a phone to place the flat in your room (AR).</div>'; });
+// fans, hanging lamps and the false ceiling: only while you stand inside
+function indoor(on) { if (!mv.model) return; mv.model.materials.forEach(m => { if (/^(baked_inside|LI_)/.test(m.name)) { const p = m.pbrMetallicRoughness, c = p.baseColorFactor; p.setBaseColorFactor([c[0], c[1], c[2], on ? 1 : 0]); } }); }
+mv.addEventListener('load', () => { indoor(inside); if (mv.canActivateAR) setTimeout(() => fetch('house_table.glb', { priority:'low' }).then(r => r.blob()).catch(() => {}), 2500); });   // only downloaded here; unpacking it would make the flight stutter
+const show2d = on => { if (on && tour) pause(); if (on && flying) leave(); stage.classList.toggle('plan', on); $('tplan').classList.toggle('on', on); $('t3d').classList.toggle('on', !on); };
+$('t3d').onclick = () => show2d(false); $('tplan').onclick = () => show2d(true);
+addEventListener('resize', () => { if (!inside && !tour && !flying) overview(); });
+overview(); mv.jumpCameraToGoal && customElements.whenDefined('model-viewer').then(() => { overview(); mv.jumpCameraToGoal(); });
+{ const go = () => { const h = location.hash; if (h === '#go-walk') start(); else if (h === '#go-tour') walk(); }; if (mv.loaded) go(); else mv.addEventListener('load', () => setTimeout(go, 1100), { once:true });
+  if (document.body.classList.contains('embed')) { mv.disableZoom = true; addEventListener('message', e => { if (e.source !== parent) return; if (e.data === 'walk' && !inside) start(); if (e.data === 'tour' && !tour) walk(); }); } }   // links from the landing page
+window.__viewer = { enter, overview, stand, ROOMS, at, pose, walk, PATH, fly, ok, press, get pos() { return [px, py, th]; } };
+</script>
+</body>
+</html>
