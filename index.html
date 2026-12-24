@@ -153,7 +153,12 @@ function run() { if (still) { p = .5; slide.value = 50; paint(); return; } const
 $('draw').decode().catch(() => {}).then(run);
 // --- 3D flat: opens inside the page on a computer; a phone gets it full screen (AR needs that)
 document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { if (innerWidth < 900) return; e.preventDefault(); 
-  loadMap(); $('frame').scrollIntoView({ block:'center' }); ready.then(async f => { await seen(); await new Promise(r => setTimeout(r, 350)); f.focus({ preventScroll:true }); f.contentWindow.postMessage(a.dataset.go === 'go-tour' ? 'tour' : 'walk', location.origin); }); });
+  loadMap(); busy(); $('frame').scrollIntoView({ block:'center' }); ready.then(async f => { await seen(); await new Promise(r => setTimeout(r, 350)); f.focus({ preventScroll:true }); f.contentWindow.postMessage(a.dataset.go === 'go-tour' ? 'tour' : 'walk', location.origin); }); });
+// a tap before the 3D is ready: say so on the button
+function busy() { if ($('frame').classList.contains('on') || busy.t) return; const row = $('frame').querySelector('.row'); row.innerHTML = '<span class="btn pale" role="status">Opening the flat…</span>'; const s = row.firstChild;
+  busy.t = setInterval(() => { const x = $('frame').querySelector('iframe')?.contentDocument?.getElementById('pct'); if (x) s.textContent = x.textContent; if ($('frame').classList.contains('on')) clearInterval(busy.t); }, 150); }
+// start fetching the flat as soon as this page itself is done, so it is ready by the time someone taps
+addEventListener('load', () => setTimeout(() => { if (navigator.connection?.saveData) return; if (innerWidth >= 900) loadMap(); else fetch('house.glb').then(r => r.blob()).catch(() => {}); }, 300));
 // the live 3D map loads quietly as the visitor scrolls near it, so a tap zooms straight in with nothing to swap
 let asked = false, open3d; const ready = new Promise(r => open3d = r);
 const seen = () => new Promise(r => { const o = new IntersectionObserver(e => { if (e.some(x => x.intersectionRatio > .85)) { o.disconnect(); r(); } }, { threshold:[.86,.95] }); o.observe($('frame')); setTimeout(r, 2500); });
