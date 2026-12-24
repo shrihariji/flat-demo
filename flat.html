@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="preload" href="house.glb" as="fetch" crossorigin>
+<link rel="preload" href="house_web.glb" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sample 2BHK · walk through it in 3D</title>
 <meta name="description" content="Turn the flat, step into every room, and place it on your table in AR. Demo by HariKrishna AI Studios.">
@@ -82,7 +82,7 @@
   <div class="tabs"><button id="t3d" class="on">3D flat</button><button id="tplan">2D plan</button></div>
 </header>
 <main id="stage">
-  <model-viewer id="mv" src="house.glb" ios-src="" alt="Furnished 3D model of the sample 2BHK flat"
+  <model-viewer id="mv" src="house_web.glb" ios-src="" alt="Furnished 3D model of the sample 2BHK flat"
     camera-controls disable-pan disable-tap interaction-prompt="none" touch-action="none"
     camera-orbit="-28deg 50deg 21m" camera-target="5.5m 0.3m 5m" field-of-view="38deg"
     min-camera-orbit="auto 0deg 9m" max-camera-orbit="auto 80deg 30m" min-field-of-view="20deg" max-field-of-view="75deg" interpolation-decay="140"
@@ -300,7 +300,7 @@ $('slife').onclick = () => { arSrc = 'house.glb'; $('slife').classList.add('on')
 const arv = {}; const mk = f => { const v = document.createElement('model-viewer'); v.setAttribute('ar',''); v.setAttribute('ar-modes','webxr scene-viewer quick-look');
   v.setAttribute('ar-scale','auto'); v.setAttribute('loading','eager'); v.setAttribute('src', f); v.style.cssText = 'position:absolute;width:2px;height:2px;left:0;bottom:0;inset:auto auto 0 0;opacity:.01;pointer-events:none'; stage.appendChild(v); return arv[f] = v; };
 $('ar').onclick = async () => {
-  const f = arSrc; if (f === 'house.glb') { mv.activateAR(); return; }
+  const f = arSrc;   // AR uses its own files with JPEG pictures: phone AR viewers may not read WebP
   const v = arv[f] || mk(f);
   if (!v.loaded) { $('ar').textContent = 'Getting it ready…'; await new Promise(r => v.addEventListener('load', r, { once:true })); $('ar').textContent = 'Ready · tap again to open'; return; }
   $('ar').textContent = 'See it in your room (AR)'; v.activateAR();
