@@ -301,7 +301,7 @@ let arSrc = 'ar_table.glb';
 $('stable').onclick = () => { arSrc = 'ar_table.glb'; $('stable').classList.add('on'); $('slife').classList.remove('on'); };
 $('slife').onclick = () => { arSrc = 'ar_life.glb'; $('slife').classList.add('on'); $('stable').classList.remove('on'); };
 // AR uses its own hidden viewer, so the picture on screen never reloads when the size changes
-const arv = {}; const mk = f => { const v = document.createElement('model-viewer'); v.setAttribute('ar',''); v.setAttribute('ar-modes','scene-viewer webxr quick-look');
+const arv = {}; const mk = f => { const v = document.createElement('model-viewer'); v.setAttribute('ar',''); v.setAttribute('ar-modes','webxr');
   v.setAttribute('ar-scale','auto'); v.setAttribute('loading','eager'); v.setAttribute('src', f); v.style.cssText = 'position:absolute;width:2px;height:2px;left:0;bottom:0;inset:auto auto 0 0;opacity:.01;pointer-events:none'; stage.appendChild(v); return arv[f] = v; };
 // AR is opened by the phone's own AR viewer. Some browsers (DuckDuckGo, links opened inside other apps) cannot start it: send people to one that can.
 const UA = navigator.userAgent, droid = /Android/i.test(UA), ios = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), noAR = /DuckDuckGo|Ddg\//i.test(UA);
@@ -310,27 +310,33 @@ async function phoneCheck() { let ar = 'not available here', m = {}; try { if (n
   $('arinfo').textContent = `Phone check: ${[m.model, droid && m.platformVersion && 'Android ' + parseInt(m.platformVersion), 'AR support: ' + ar].filter(Boolean).join(' · ')}`; }
 function arHelp(tried) { if (droid) phoneCheck(); const chrome = droid && /Chrome\//.test(UA) && !/DuckDuckGo|Ddg\/|; wv\)|SamsungBrowser|EdgA|OPR/i.test(UA);
   $('arh').textContent = chrome ? 'AR did not open' : 'AR does not work in this browser';
-  $('arp').textContent = chrome ? 'If this is not Chrome, open the page in Chrome and try again. If it is Chrome, this phone may need "Google Play Services for AR" from the Play Store, or it may not support AR.' : droid ? 'Open this page in Chrome, then tap "See it in your room (AR)" again.' : 'Copy the link, open Safari and paste it there. Then tap "See it in your room (AR)" again.';
+  $('arp').textContent = chrome ? 'Tap "Try another way" first. If that fails too: AR needs the Google app and "Google Play Services for AR" (both from the Play Store), and a phone that supports AR.' : droid ? 'Open this page in Chrome, then tap "See it in your room (AR)" again.' : 'Copy the link, open Safari and paste it there. Then tap "See it in your room (AR)" again.';
   $('aropen').hidden = !droid; $('aropen').href = `intent://${PAGE.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;end`;
-  $('arcopy').textContent = 'Copy the link'; $('arcopy').classList.toggle('main', !droid); $('artry').hidden = tried || !mv.canActivateAR; $('arhelp').open || $('arhelp').showModal(); }
-$('arclose').onclick = () => $('arhelp').close(); $('artry').onclick = () => { tryHere = true; $('arhelp').close(); $('ar').click(); };
+  $('arcopy').textContent = 'Copy the link'; $('arcopy').classList.toggle('main', !droid); $('artry').textContent = tried ? 'Try another way' : 'Try here anyway'; $('artry').classList.toggle('plain', !tried); $('arhelp').open || $('arhelp').showModal(); }
+$('arclose').onclick = () => $('arhelp').close(); $('artry').onclick = () => { if (tryHere || !noAR) way++; tryHere = true; $('arhelp').close(); openAR(); };
 $('arcopy').onclick = async () => { try { await navigator.clipboard.writeText(PAGE); } catch { const t = document.createElement('textarea'); t.value = PAGE; $('arhelp').append(t); t.select(); document.execCommand('copy'); t.remove(); } $('arcopy').textContent = 'Link copied'; };
-function watchAR(v) { if (!droid) return; let ok = false; const yes = () => ok = true; addEventListener('blur', yes, { once:true }); addEventListener('pagehide', yes, { once:true }); document.addEventListener('visibilitychange', yes, { once:true });
-  const st = e => { if (e.detail.status === 'failed') { v.removeEventListener('ar-status', st); arHelp(true); ok = true; } else if (e.detail.status === 'session-started') ok = true; }; v.addEventListener('ar-status', st);
-  setTimeout(() => { v.removeEventListener('ar-status', st); if (!ok) arHelp(true); }, 3500); }
-$('ar').onclick = async () => {
-  if ((noAR && !tryHere) || !mv.canActivateAR) { arHelp(false); return; }
-  const f = arSrc;   // AR uses its own files with JPEG pictures: phone AR viewers may not read WebP
-  const v = arv[f] || mk(f);
+// iPhone: hand the Apple AR file straight to Apple's viewer. Android: AR inside Chrome, Google's viewer in the Google app, or Google Play Services for AR.
+const size = () => arSrc.replace('.glb', ''), AR_TEXT = 'See it in your room (AR)'; let xrOK = false, way = 0;
+if (droid && navigator.xr) navigator.xr.isSessionSupported('immersive-ar').then(y => { xrOK = y; if (y) setTimeout(() => fetch(arSrc, { priority:'low' }).then(r => r.blob()).catch(() => {}), 4000); }).catch(() => {});
+const ways = () => xrOK ? ['chrome', 'google', 'core'] : ['google', 'core'];
+function openApple() { const a = document.createElement('a'); a.rel = 'ar'; a.href = new URL(size() + '.usdz', PAGE).href; a.append(new Image()); a.style.display = 'none'; document.body.append(a); a.click(); setTimeout(() => a.remove(), 1000); }
+function openGoogle(pkg) { let left = false; const yes = () => left = true; for (const [t, n] of [[window, 'blur'], [window, 'pagehide'], [document, 'visibilitychange']]) t.addEventListener(n, yes, { once:true });
+  const a = document.createElement('a'), file = encodeURIComponent(new URL(size() + '.glb', PAGE).href), title = encodeURIComponent('Sample 2BHK');
+  a.href = `intent://arvr.google.com/scene-viewer/1.0?file=${file}&mode=ar_preferred&title=${title}#Intent;scheme=https;package=${pkg};action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(PAGE + '#ar-failed')};end;`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => { if (!left) arHelp(true); }, 3500); }
+async function openChrome() { const f = arSrc, v = arv[f] || mk(f);
   if (!v.loaded) { $('ar').textContent = 'Getting it ready…'; await new Promise(r => v.addEventListener('load', r, { once:true })); $('ar').textContent = 'Ready · tap again to open'; return; }
-  $('ar').textContent = 'See it in your room (AR)'; watchAR(v); v.activateAR();
-};
+  $('ar').textContent = AR_TEXT; let done = false; const st = e => { const s = e.detail.status; if (s === 'session-started') done = true; if (s === 'failed' && !done) { done = true; arHelp(true); } if (done) v.removeEventListener('ar-status', st); };
+  v.addEventListener('ar-status', st); v.activateAR(); setTimeout(() => { v.removeEventListener('ar-status', st); if (!done) arHelp(true); }, 6000); }
+addEventListener('hashchange', () => { if (location.hash === '#ar-failed') { history.replaceState(null, '', location.pathname); arHelp(true); } });
+function openAR() { if (ios) return openApple(); const w = ways()[way % ways().length]; w === 'chrome' ? openChrome() : openGoogle(w === 'google' ? 'com.google.android.googlequicksearchbox' : 'com.google.ar.core'); }
+$('ar').onclick = () => { if (noAR && !tryHere) return arHelp(false); if (!droid && !ios) return arHelp(false); openAR(); };
 mv.addEventListener('progress', e => { const p = Math.round(e.detail.totalProgress*100); $('pct').textContent = p < 100 ? `Opening the flat… ${p}%` : 'Opening the flat…'; });
 mv.addEventListener('error', () => { $('pct').textContent = 'Could not load. Please check the internet and reload.'; });
 mv.addEventListener('load', () => { setTimeout(() => $('load').classList.add('done'), 250); if (!mv.canActivateAR && !droid && !ios) $('act').innerHTML = '<div class="noar">Open this link on a phone to place the flat in your room (AR).</div>'; });
 // fans, hanging lamps and the false ceiling: only while you stand inside
 function indoor(on) { if (!mv.model) return; mv.model.materials.forEach(m => { if (/^(baked_inside|LI_)/.test(m.name)) { const p = m.pbrMetallicRoughness, c = p.baseColorFactor; p.setBaseColorFactor([c[0], c[1], c[2], on ? 1 : 0]); } }); }
-mv.addEventListener('load', () => { indoor(inside); if (mv.canActivateAR) setTimeout(() => fetch('ar_table.glb', { priority:'low' }).then(r => r.blob()).catch(() => {}), 2500); });   // only downloaded here; unpacking it would make the flight stutter
+mv.addEventListener('load', () => { indoor(inside);  });   // only downloaded here; unpacking it would make the flight stutter
 const show2d = on => { if (on && tour) pause(); if (on && flying) leave(); stage.classList.toggle('plan', on); $('tplan').classList.toggle('on', on); $('t3d').classList.toggle('on', !on); };
 $('t3d').onclick = () => show2d(false); $('tplan').onclick = () => show2d(true);
 addEventListener('resize', () => { if (!inside && !tour && !flying) overview(); });
